@@ -1,0 +1,16 @@
+{
+  "name": "pannapop-payu",
+  "private": true,
+  "version": "4.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node node-server.mjs",
+    "test": "node --test tests/checkout.test.mjs",
+    "support": "node node-server.mjs --support",
+    "check": "node check.mjs",
+    "customers": "node node-server.mjs --customers"
+  }
+}

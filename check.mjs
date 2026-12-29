@@ -1,0 +1,22 @@
+import {paymentKeys} from './commerce/settings.mjs';
+import {existsSync} from 'node:fs';
+import {shop} from './commerce/api.mjs';
+import {database,localFiles} from './node-server.mjs';
+if(existsSync('.env'))process.loadEnvFile('.env');
+const env={...process.env,DB:database(),SITE_URL:process.env.SITE_URL||'http://localhost:'+(process.env.PORT||8080)};
+const cfg=await (await shop(new Request('https://local.invalid/api/shop'),env,localFiles())).json();
+const keyset=paymentKeys(env).configured;
+const origin=(()=>{try{return new URL(env.SITE_URL).origin}catch{return 'Invalid'}})();
+console.log('PannaPop offline settings check');
+console.log('PayU mode',cfg.mode);
+console.log('Both keys present',keyset?'yes':'no');
+console.log('Store origin',origin);
+console.log('All seven books verified',cfg.stock?'yes':'no');
+console.log('Optional email configured',cfg.mail?'yes':'no');
+console.log('Ready to attempt checkout',cfg.ready?'yes':'no');
+if(!cfg.ready)console.log('Check your mode, matching keys and site address. Production requires HTTPS.');
+if(origin.startsWith('https:'))console.log('Webhook URL',origin+'/api/payu/webhook');
+console.log('This checks local configuration only. It does not contact PayU or confirm account approval.');
+env.DB.raw.close();
+if(!cfg.ready||!cfg.stock)process.exitCode=1;
+
